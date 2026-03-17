@@ -328,21 +328,26 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 0
-  run_ui: false
+  test_sequence: 1
+  run_ui: true
 
 test_plan:
   current_focus:
-    - "Product API - List all products with filtering"
-    - "Order API - Create order with mock payment"
-    - "Invoice Generation - HTML invoice"
-    - "Shipment Tracking API - Mock tracking data"
+    - "Homepage with hero section and product listing"
+    - "Product filtering and sorting"
+    - "Product detail modal"
+    - "Shopping cart functionality"
+    - "Checkout flow"
+    - "Order confirmation page"
+    - "Order tracking page"
   stuck_tasks: []
   test_all: true
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Initial implementation of e-commerce platform completed. All backend APIs implemented with mock integrations (payment, shipping, email). Frontend customer storefront completed with homepage, product listing, cart, checkout, order confirmation, and tracking pages. Products seeded in database. Ready for backend testing. Please test all backend APIs thoroughly, especially: 1) Product listing with filters 2) Order creation flow 3) Invoice generation 4) Shipment tracking."
+    message: "Backend testing completed successfully - all 14 tests passed. All APIs working correctly. Now proceeding with frontend UI testing to verify complete customer journey from product browsing to order tracking."
+  - agent: "testing"
+    message: "Backend tests completed: 14/14 passed. All APIs functional including products, orders, invoice generation, and shipment tracking."
   - agent: "testing"
     message: "✅ BACKEND TESTING COMPLETE: All 14 backend API tests PASSED (100% success rate). Tested: Product APIs (list, filter, sort, single product), Order APIs (create, list, single order, validation), Invoice generation, Shipment tracking & creation, Email service. All endpoints working perfectly with proper error handling. Mock integrations (payment, shipping, email) functioning as expected. Backend is production-ready."
