@@ -63,68 +63,102 @@ async function sendEmail(to, subject, html) {
   }
 }
 
-// Generate PDF Invoice
-function generateInvoicePDF(order) {
-  return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ margin: 50 })
-    const chunks = []
+// Generate HTML Invoice
+function generateInvoiceHTML(order) {
+  const subtotal = order.products.reduce((sum, p) => sum + p.price * p.quantity, 0)
+  const shipping = 50
+  const total = subtotal + shipping
 
-    doc.on('data', (chunk) => chunks.push(chunk))
-    doc.on('end', () => resolve(Buffer.concat(chunks)))
-    doc.on('error', reject)
-
-    // Header
-    doc.fontSize(20).text('INVOICE', { align: 'center' })
-    doc.moveDown()
-
-    // Invoice Details
-    doc.fontSize(10)
-    doc.text(`Invoice Number: INV-${order.orderId}`)
-    doc.text(`Order ID: ${order.orderId}`)
-    doc.text(`Date: ${new Date(order.createdAt).toLocaleDateString()}`)
-    doc.text(`Payment Status: ${order.paymentStatus}`)
-    doc.moveDown()
-
-    // Customer Details
-    doc.fontSize(12).text('Bill To:', { underline: true })
-    doc.fontSize(10)
-    doc.text(order.customerName)
-    doc.text(order.email)
-    doc.text(order.phone)
-    doc.text(`${order.shippingAddress.address}, ${order.shippingAddress.city}`)
-    doc.text(`${order.shippingAddress.state} - ${order.shippingAddress.pincode}`)
-    doc.moveDown()
-
-    // Products Table
-    doc.fontSize(12).text('Order Items:', { underline: true })
-    doc.moveDown(0.5)
-
-    order.products.forEach((product, index) => {
-      doc.fontSize(10)
-      doc.text(`${index + 1}. ${product.name}`)
-      doc.text(`   Size: ${product.size} | Color: ${product.color} | Qty: ${product.quantity}`)
-      doc.text(`   Price: ₹${product.price} x ${product.quantity} = ₹${product.price * product.quantity}`)
-      doc.moveDown(0.5)
-    })
-
-    doc.moveDown()
-
-    // Total
-    const subtotal = order.products.reduce((sum, p) => sum + p.price * p.quantity, 0)
-    const shipping = 50
-    const total = subtotal + shipping
-
-    doc.fontSize(10)
-    doc.text(`Subtotal: ₹${subtotal}`, { align: 'right' })
-    doc.text(`Shipping: ₹${shipping}`, { align: 'right' })
-    doc.fontSize(12)
-    doc.text(`Total: ₹${total}`, { align: 'right', underline: true })
-
-    doc.moveDown(2)
-    doc.fontSize(10).text('Thank you for your purchase!', { align: 'center' })
-
-    doc.end()
-  })
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice - ${order.orderId}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .header { text-align: center; border-bottom: 3px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+    .invoice-info { display: flex; justify-content: space-between; margin-bottom: 30px; }
+    .customer-info { margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background-color: #f5f5f5; font-weight: bold; }
+    .totals { text-align: right; margin-top: 20px; }
+    .totals div { margin: 8px 0; }
+    .grand-total { font-size: 1.2em; font-weight: bold; margin-top: 15px; padding-top: 15px; border-top: 2px solid #333; }
+    .footer { text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; color: #666; }
+    @media print { body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>INVOICE</h1>
+    <p>TeeShop - Custom T-Shirt Store</p>
+  </div>
+  
+  <div class="invoice-info">
+    <div>
+      <strong>Invoice Number:</strong> INV-${order.orderId}<br>
+      <strong>Order ID:</strong> ${order.orderId}<br>
+      <strong>Date:</strong> ${new Date(order.createdAt).toLocaleDateString()}<br>
+      <strong>Payment Status:</strong> ${order.paymentStatus}
+    </div>
+  </div>
+  
+  <div class="customer-info">
+    <h3>Bill To:</h3>
+    <strong>${order.customerName}</strong><br>
+    ${order.email}<br>
+    ${order.phone}<br>
+    ${order.shippingAddress.address}<br>
+    ${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shippingAddress.pincode}
+  </div>
+  
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product</th>
+        <th>Details</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${order.products.map((product, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${product.name}</td>
+          <td>Size: ${product.size}, Color: ${product.color}</td>
+          <td>${product.quantity}</td>
+          <td>₹${product.price}</td>
+          <td>₹${product.price * product.quantity}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>
+  
+  <div class="totals">
+    <div>Subtotal: ₹${subtotal}</div>
+    <div>Shipping: ₹${shipping}</div>
+    <div class="grand-total">Total: ₹${total}</div>
+  </div>
+  
+  <div class="footer">
+    <p>Thank you for your purchase!</p>
+    <p>TeeShop © 2025 - All rights reserved</p>
+  </div>
+  
+  <script>
+    // Auto print on load
+    window.onload = function() {
+      window.print();
+    };
+  </script>
+</body>
+</html>
+  `
 }
 
 // Route handler function
