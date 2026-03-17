@@ -338,7 +338,7 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(orderData))
     }
 
-    // GET /api/invoice/:orderId - Generate and download invoice
+    // GET /api/invoice/:orderId - Generate and view invoice
     if (route.startsWith('/invoice/') && method === 'GET') {
       const orderId = path[1]
       const order = await db.collection('orders').findOne({ orderId })
@@ -348,18 +348,17 @@ async function handleRoute(request, { params }) {
       }
 
       try {
-        const pdfBuffer = await generateInvoicePDF(order)
+        const invoiceHTML = generateInvoiceHTML(order)
         
-        return new NextResponse(pdfBuffer, {
+        return new NextResponse(invoiceHTML, {
           status: 200,
           headers: {
-            'Content-Type': 'application/pdf',
-            'Content-Disposition': `attachment; filename="invoice-${orderId}.pdf"`,
+            'Content-Type': 'text/html',
             'Access-Control-Allow-Origin': process.env.CORS_ORIGINS || '*',
           },
         })
       } catch (error) {
-        console.error('PDF generation error:', error)
+        console.error('Invoice generation error:', error)
         return handleCORS(NextResponse.json(
           { error: 'Failed to generate invoice' },
           { status: 500 }
