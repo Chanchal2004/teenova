@@ -1,8 +1,8 @@
 import './globals.css'
 
 export const metadata = {
-  title: 'Next.js MongoDB Template',
-  description: 'A simple template with App Router, MongoDB, and shadcn/ui',
+  title: 'TeeShop - Custom T-Shirt Store',
+  description: 'Premium custom t-shirts with personalized designs. Shop now!',
 }
 
 export default function RootLayout({ children }) {
